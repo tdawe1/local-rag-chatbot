@@ -94,13 +94,6 @@ Provide a detailed answer based on the context. If you reference information fro
         return prompt_template
     
     def query(self, question: str, use_rag: bool = True, k: int = None) -> Dict:
-        if not self._check_ollama_connection():
-            return {
-                'answer': 'Error: Cannot connect to Ollama. Please ensure Ollama is running at ' + self.ollama_base_url,
-                'sources': [],
-                'error': True
-            }
-        
         k = k or config.TOP_K_RESULTS
         
         context = ""
@@ -119,6 +112,13 @@ Provide a detailed answer based on the context. If you reference information fro
                 for doc, score in results
             ]
         
+        if not self._check_ollama_connection():
+            return {
+                'answer': 'Error: Cannot connect to Ollama. Please ensure Ollama is running at ' + self.ollama_base_url,
+                'sources': sources,
+                'error': True
+            }
+        
         chat_history = self.memory.get_formatted_history()
         
         if use_rag and context:
@@ -132,6 +132,9 @@ Provide a detailed answer based on the context. If you reference information fro
         ]
         
         try:
+            if self.client is None:
+                raise ConnectionError("Ollama client is not initialized")
+            
             response = self.client.chat(
                 model=self.model,
                 messages=messages
@@ -150,7 +153,7 @@ Provide a detailed answer based on the context. If you reference information fro
         
         except Exception as e:
             return {
-                'answer': f'Error generating response: {str(e)}',
+                'answer': f'Error generating response: {str(e)}. Please ensure Ollama is installed and running at {self.ollama_base_url}',
                 'sources': sources,
                 'error': True
             }
@@ -198,6 +201,9 @@ Provide a detailed answer based on the context. If you reference information fro
         ]
         
         try:
+            if self.client is None:
+                raise ConnectionError("Ollama client is not initialized")
+            
             full_response = ""
             
             stream = self.client.chat(
@@ -219,7 +225,7 @@ Provide a detailed answer based on the context. If you reference information fro
         
         except Exception as e:
             yield {
-                'token': f'Error: {str(e)}',
+                'token': f'Error: {str(e)}. Please ensure Ollama is installed and running at {self.ollama_base_url}',
                 'done': True,
                 'error': True
             }

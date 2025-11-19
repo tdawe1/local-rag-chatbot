@@ -107,8 +107,12 @@ with st.sidebar:
     doc_count = st.session_state.vectorstore.get_document_count() if st.session_state.vectorstore else 0
     st.metric("Indexed Documents", doc_count)
     
-    connection_status = "🟢 Connected" if st.session_state.rag_pipeline and st.session_state.rag_pipeline._check_ollama_connection() else "🔴 Not Connected"
+    is_connected = st.session_state.rag_pipeline and st.session_state.rag_pipeline._check_ollama_connection()
+    connection_status = "🟢 Connected" if is_connected else "🔴 Not Connected"
     st.metric("Ollama Status", connection_status)
+    
+    if not is_connected:
+        st.warning("⚠️ Ollama not detected. Install Ollama locally and run 'ollama serve' to use this chatbot. Visit https://ollama.com for setup instructions.")
 
 st.title("🤖 Local RAG Assistant")
 
