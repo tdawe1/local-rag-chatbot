@@ -1,207 +1,159 @@
 # Local RAG Chatbot
 
-## Project Overview
+## Overview
 
-A privacy-first, fully local RAG (Retrieval-Augmented Generation) chatbot built with:
-- **Ollama** for local LLM inference
-- **LangChain** for orchestration
-- **FAISS** for vector storage
-- **Streamlit** for web UI
-- **sentence-transformers** for embeddings
-
-## Current State
-
-✅ **Project Setup Complete** - All milestones implemented
-- Milestone 0: Basic chat loop with Ollama integration ✓
-- Milestone 1: RAG pipeline with document ingestion ✓
-- Milestone 2: Streamlit UI with chat interface ✓
-- Milestone 3: Tools and agents ✓
-- Milestone 4: Advanced features (voice, index management, personas) ✓
-
-## Recent Changes
-
-**2024-11-19**: Initial project creation
-- Set up complete project structure
-- Implemented all core RAG functionality
-- Created Streamlit web UI
-- Added tool system and agent capabilities
-- Implemented index management
-- Added voice I/O support
-- Created comprehensive documentation
-
-## Project Architecture
-
-### Core Components
-
-1. **src/rag_pipeline.py**: Main RAG orchestration
-   - Conversation memory management
-   - Query processing with context retrieval
-   - Streaming response generation
-   
-2. **src/vectorstore.py**: FAISS vector database
-   - Document embedding generation
-   - Similarity search
-   - Index persistence
-   
-3. **src/document_loader.py**: Document processing
-   - Multi-format support (PDF, TXT, MD, HTML)
-   - Text chunking with overlap
-   - Metadata preservation
-   
-4. **src/tools.py**: Tool implementations
-   - Calculator for math expressions
-   - File search capabilities
-   - Safe shell command execution
-   
-5. **src/agent.py**: Agent system
-   - Tool selection and execution
-   - ReAct-style reasoning
-   
-6. **src/personas.py**: AI personalities
-   - Multiple persona presets
-   - Custom system prompts
-   
-7. **app.py**: Streamlit web interface
-   - Interactive chat UI
-   - Document upload
-   - Settings management
-   
-8. **main.py**: CLI interface
-   - Command-line chatbot
-   - Document indexing
-
-### Directory Structure
-
-```
-local-rag-chatbot/
-├── src/               # Source code modules
-├── data/
-│   ├── documents/     # Uploaded documents
-│   └── indexes/       # FAISS vector indexes
-├── .venv/             # Python virtual environment
-├── app.py             # Streamlit UI
-├── main.py            # CLI interface
-└── config.py          # Configuration settings
-```
-
-## Important Notes
-
-### Ollama Requirement
-
-This application requires **Ollama to be running locally** on the user's machine. In the Replit cloud environment:
-
-- The app will show a connection error unless Ollama is running locally
-- Users need to install Ollama on their machine: https://ollama.com
-- Pull models: `ollama pull llama3:8b` or `ollama pull mistral:7b`
-- The default Ollama URL is `http://localhost:11434`
-
-### Running Locally
-
-To run this project on your local machine:
-
-1. Install Ollama and pull models
-2. Clone this repository
-3. Create virtual environment: `uv venv` or `python -m venv .venv`
-4. Activate: `source .venv/bin/activate`
-5. Install dependencies: `uv pip install -r requirements.txt`
-6. Run Streamlit: `streamlit run app.py`
-
-### Running in Replit
-
-The Streamlit UI is already configured and running at port 5000. However:
-- Ollama must be running on your **local machine** (not Replit)
-- Set `OLLAMA_BASE_URL` environment variable to your local Ollama instance
-- Or use the app as a demo/template to deploy on your own server
-
-## Key Features
-
-### RAG Pipeline
-- Document ingestion from PDF, TXT, MD, HTML
-- Automatic chunking with configurable size/overlap
-- FAISS vector indexing with sentence-transformers
-- Top-k retrieval with source citations
-- Streaming token generation
-
-### UI Features
-- Real-time chat interface
-- Document upload and processing
-- Model selection (llama3, mistral, etc.)
-- Persona selection (assistant, coder, researcher, etc.)
-- Source citation display
-- Conversation history
-- Settings sidebar
-
-### Tools & Agents
-- Calculator for mathematical expressions
-- File search across indexed documents
-- Directory listing
-- Safe shell command execution (optional)
-- Agent-based tool orchestration
-
-### Index Management
-- Create named indexes from document directories
-- Load pre-existing indexes
-- List and delete indexes
-- Persistent FAISS storage
-
-### Voice Features
-- Speech recognition input (optional)
-- Text-to-speech output (optional)
-- Requires SpeechRecognition and pyttsx3
-
-## Configuration
-
-Edit `config.py` to customize:
-- Default models
-- Chunk size and overlap
-- Top-k results
-- Safety settings
-- Allowed commands
+A privacy-first, fully local RAG (Retrieval-Augmented Generation) chatbot that runs entirely offline. The system combines document retrieval with conversational AI to provide context-aware responses while maintaining complete data privacy. All processing happens locally using Ollama for LLM inference, FAISS for vector storage, and Streamlit for the web interface.
 
 ## User Preferences
 
-None specified yet. Add preferences here as they are discovered.
+Preferred communication style: Simple, everyday language.
 
-## Development Notes
+## System Architecture
 
-### Dependencies
-- All Python packages installed via uv in `.venv/`
-- Virtual environment required for Streamlit workflow
-- See `requirements.txt` for full dependency list
+### Core Design Pattern
 
-### Testing
-Test files in `tests/` directory (to be implemented)
+The application follows a modular RAG (Retrieval-Augmented Generation) architecture with clear separation of concerns:
 
-### Safety
-- Shell tools disabled by default
-- Command allowlist for safe execution
-- Input sanitization
-- No external API calls (fully local)
+**RAG Pipeline** (`src/rag_pipeline.py`)
+- Orchestrates the query-response flow
+- Manages conversation memory (last 10 message pairs)
+- Retrieves relevant context from vector store
+- Streams responses from local LLM
+- Supports multiple AI personas (assistant, coder, researcher, teacher, creative)
 
-## Future Enhancements
+**Vector Storage** (`src/vectorstore.py`)
+- FAISS-based similarity search using L2 distance
+- sentence-transformers (all-MiniLM-L6-v2) for embeddings
+- In-memory index with persistence capabilities
+- Returns top-k most relevant document chunks
 
-Potential improvements:
-- Multi-agent collaboration
-- Graph RAG for entity relationships
-- Fine-tuned embeddings
-- Authentication system
-- API endpoint with FastAPI
-- Docker containerization
-- Mobile app integration
+**Document Processing** (`src/document_loader.py`)
+- Multi-format support: PDF, TXT, MD, HTML
+- Text chunking with configurable overlap (default: 500 chars, 50 overlap)
+- Metadata preservation for source tracking
 
-## Troubleshooting
+**Agent System** (`src/agent.py`)
+- ReAct-style reasoning for tool usage
+- Parses natural language for tool invocation patterns
+- Executes tools safely with error handling
+- Maximum iteration limit to prevent infinite loops
 
-### "Cannot connect to Ollama"
-- Ensure Ollama is installed and running
-- Check Ollama is accessible at configured URL
-- Verify models are pulled
+**Tool Framework** (`src/tools.py`)
+- Calculator: Safe mathematical expression evaluation using AST
+- File search: Directory traversal with pattern matching
+- Shell commands: Sandboxed execution with whitelist (disabled by default)
 
-### Slow performance
-- Use smaller models (7B instead of 70B)
-- Reduce chunk size or top-k results
-- Limit number of indexed documents
+### Frontend Architecture
 
-### Out of memory
-- Use smaller models
-- Process fewer documents at once
-- Reduce batch sizes in embedding generation
+**Streamlit UI** (`app.py`)
+- Session state management for chat history and pipeline instances
+- Real-time streaming responses
+- File upload and processing
+- Index management interface
+- Settings sidebar for model/persona selection
+
+**UI Components** (`src/ui_components.py`)
+- Reusable rendering functions
+- Sidebar configuration panel
+- Message display helpers
+- Error/success notifications
+
+### LLM Integration
+
+**Ollama Client**
+- Local inference endpoint (default: localhost:11434)
+- Streaming token generation
+- Model switching without restart
+- Supported models: llama3:8b, mistral:7b, llama3:70b
+
+**Conversation Memory**
+- ConversationBufferMemory pattern
+- Rolling window of recent messages
+- Context injection into prompts
+
+### Security Model
+
+**Safety Guards** (`src/safety.py`)
+- Command validation with whitelist
+- Input sanitization (max 10k chars)
+- Shell injection prevention
+- Subprocess timeout enforcement
+- No dangerous characters or command chaining
+
+### Data Persistence
+
+**Index Manager** (`src/index_manager.py`)
+- Multiple named indexes support
+- JSON metadata storage (data/indexes/metadata.json)
+- FAISS index serialization with pickle
+- Index creation from files or directories
+
+**Storage Structure**
+```
+data/
+  indexes/
+    metadata.json          # Index registry
+    <index_name>/
+      faiss.index         # Vector embeddings
+      documents.pkl       # Document metadata
+  documents/              # Default upload location
+```
+
+### Configuration Management
+
+**Centralized Config** (`config.py`)
+- Model defaults and options
+- Chunk size and overlap settings
+- Embedding model specification
+- Tool safety settings
+- UI customization
+
+## External Dependencies
+
+### Required Services
+
+**Ollama** (Local LLM Runtime)
+- Must be installed and running locally
+- Default endpoint: http://localhost:11434
+- No authentication required for local use
+- Models must be pulled before use (ollama pull llama3:8b)
+
+### Python Packages
+
+**LLM Orchestration**
+- langchain >= 0.1.0: Core framework
+- langchain-community >= 0.0.20: Community integrations
+- ollama >= 0.1.6: Python client for Ollama
+
+**Vector Storage & Embeddings**
+- faiss-cpu >= 1.7.4: Vector similarity search
+- sentence-transformers >= 2.2.2: Embedding generation
+- tiktoken >= 0.5.0: Token counting
+- rank-bm25 >= 0.2.2: BM25 ranking (optional)
+
+**Document Processing**
+- pypdf >= 3.17.0: PDF parsing
+
+**Web Interface**
+- streamlit >= 1.30.0: Web UI framework
+
+**Optional Features**
+- pyttsx3 >= 2.90: Text-to-speech
+- SpeechRecognition >= 3.10.0: Voice input
+- chromadb >= 0.4.22: Alternative vector store (not actively used)
+
+**Utilities**
+- python-dotenv >= 1.0.0: Environment variables
+
+### File System Dependencies
+
+- Read/write access to `data/` directory for indexes
+- Temporary file storage for uploads
+- No external database required
+
+### Network Dependencies
+
+- Ollama API (localhost only)
+- No external API calls
+- No telemetry or analytics
+- Completely offline operation after initial setup
