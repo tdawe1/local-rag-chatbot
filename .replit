@@ -35,9 +35,5 @@ waitForPort = 5000
 localPort = 5000
 externalPort = 80
 
-[[ports]]
-localPort = 43285
-externalPort = 3000
-
 [deployment]
 deploymentTarget = "cloudrun"
